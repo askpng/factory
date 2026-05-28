@@ -1,0 +1,32 @@
+name: Build & push howdy
+on:
+  schedule:
+    - cron: "0 0 * * 7"
+  push:
+    paths:
+      - "howdy/Containerfile"
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  build-cache:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build & push howdy
+        uses: docker/build-push-action@v7
+        with:
+          context: howdy
+          file: howdy/Containerfile
+          push: true
+          tags: ghcr.io/askpng/howdy:${{ github.ref_name }}

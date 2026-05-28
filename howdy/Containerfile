@@ -1,0 +1,29 @@
+FROM quay.io/fedora/fedora-toolbox:44 AS builder
+
+RUN microdnf install --setopt=install_weak_deps=False -y \
+    python3-devel \
+    cmake \
+    gcc-c++ \
+    meson \
+    pam-devel \
+    inih-devel \
+    opencv \
+    opencv-devel \
+    libevdev-devel \
+    git \
+    && microdnf clean all
+
+RUN mkdir /install
+
+# Clone and build Howdy
+RUN git clone --depth 1 https://github.com/boltgolt/howdy /src/howdy
+WORKDIR /src/howdy
+
+# Build Howdy
+RUN meson setup build --prefix=/usr && \
+    meson compile -C build && \
+    meson install -C build --destdir=/install
+
+FROM scratch AS cache
+
+COPY --from=builder /install /
