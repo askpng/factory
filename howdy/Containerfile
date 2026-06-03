@@ -1,4 +1,4 @@
-FROM quay.io/fedora/fedora-toolbox:44 AS builder
+FROM quay.io/fedora/fedora-toolbox:latest AS builder
 
 RUN microdnf install --setopt=install_weak_deps=False -y \
     python3-devel \
