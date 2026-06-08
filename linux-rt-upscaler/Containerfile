@@ -16,6 +16,8 @@ RUN dnf install -y --setopt=install_weak_deps=False \
 
 RUN git clone --depth 1 https://github.com/baronsmv/linux-rt-upscaler.git /src/linux-rt-upscaler
 
+WORKDIR /src/linux-rt-upscaler
+
 RUN pip install --user . && \
     pip cache purge
 
