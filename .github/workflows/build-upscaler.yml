@@ -1,0 +1,32 @@
+name: Build & push linux-rt-upscaler
+on:
+  schedule:
+    - cron: "0 0 * * sun"
+  push:
+    paths:
+      - "linux-rt-upscaler/Containerfile"
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  build-cache:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build & push linux-rt-upscaler
+        uses: docker/build-push-action@v7
+        with:
+          context: linux-rt-upscaler
+          file: linux-rt-upscaler/Containerfile
+          push: true
+          tags: ghcr.io/askpng/linux-rt-upscaler:latest

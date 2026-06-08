@@ -1,0 +1,27 @@
+FROM fedora-minimal as builder
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+    gcc \
+    gcc-c++ \
+    git \
+    make \
+    python3-devel \
+    python3-pip \
+    vulkan-loader-devel \
+    libX11-devel \
+    libxcb-devel \
+    libXext-devel \
+    libXdamage-devel \
+    libXfixes-devel
+
+RUN git clone --depth 1 https://github.com/baronsmv/linux-rt-upscaler.git /src/linux-rt-upscaler
+
+RUN pip install --user . && \
+    pip cache purge
+
+RUN mkdir -p /install && \
+    cp -r ~/.local /install
+
+FROM scratch AS cache
+
+COPY --from=builder /install /

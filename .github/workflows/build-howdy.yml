@@ -29,4 +29,4 @@ jobs:
           context: howdy
           file: howdy/Containerfile
           push: true
-          tags: ghcr.io/askpng/howdy:${{ github.ref_name }}
+          tags: ghcr.io/askpng/howdy:latest
